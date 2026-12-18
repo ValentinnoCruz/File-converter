@@ -8,7 +8,7 @@
         Background="Transparent"
         Topmost="True"
         ShowInTaskbar="False"
-        ShowActivated="True"
+        ShowActivated="False"
         ResizeMode="NoResize"
         AllowDrop="True">
 
@@ -29,11 +29,11 @@
                           Opacity="0.8" />
     </Window.Resources>
 
-    <Grid x:Name="RootGrid" Width="270" Height="310" AllowDrop="True">
+    <Grid x:Name="RootGrid" Width="270" Height="310" AllowDrop="True" Background="Transparent">
         <!-- Wheel Container (270x270) -->
         <Canvas x:Name="WheelCanvas" Width="270" Height="270" HorizontalAlignment="Center" VerticalAlignment="Top" Effect="{StaticResource GlassShadow}" AllowDrop="True">
-            <!-- Pearly Frosted Rim Ellipse -->
-            <Ellipse x:Name="PearlyRim" Width="238" Height="238" Canvas.Left="16" Canvas.Top="16" StrokeThickness="1">
+            <!-- Pearly Frosted Rim Ellipse (hit-testable & drop-capable so drops in slice gaps never leak to Explorer) -->
+            <Ellipse x:Name="PearlyRim" Width="238" Height="238" Canvas.Left="16" Canvas.Top="16" StrokeThickness="1" AllowDrop="True">
                 <Ellipse.Fill>
                     <LinearGradientBrush StartPoint="0.05,0.01" EndPoint="0.95,0.99">
                         <GradientStop Color="#85FFFFFF" Offset="0.0" />
@@ -50,7 +50,7 @@
             <Canvas x:Name="SlicesContainer" Width="270" Height="270" AllowDrop="True" />
 
             <!-- Center Glass Hub (84x84 at 93,93) -->
-            <Ellipse x:Name="CenterHub" Width="84" Height="84" Canvas.Left="93" Canvas.Top="93" StrokeThickness="1.2">
+            <Ellipse x:Name="CenterHub" Width="84" Height="84" Canvas.Left="93" Canvas.Top="93" StrokeThickness="1.2" AllowDrop="True">
                 <Ellipse.Fill>
                     <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.45,0.4" RadiusX="0.55" RadiusY="0.55">
                         <GradientStop Color="#F8FFFFFF" Offset="0.0" />
@@ -69,14 +69,16 @@
                     CornerRadius="13"
                     Background="#88FFFFFF"
                     BorderBrush="#B8FFFFFF"
-                    BorderThickness="1">
+                    BorderThickness="1"
+                    AllowDrop="True">
                 <TextBlock x:Name="HubText"
                            Text="DROP"
                            FontSize="10.5"
                            FontWeight="Bold"
                            Foreground="#263D4A"
                            HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False" />
             </Border>
         </Canvas>
 
@@ -89,7 +91,8 @@
                 BorderThickness="1"
                 CornerRadius="11"
                 Padding="10,3"
-                Effect="{StaticResource GlassShadow}">
+                Effect="{StaticResource GlassShadow}"
+                IsHitTestVisible="False">
             <TextBlock x:Name="FileNameText"
                        Text="file.webp"
                        FontSize="10"
@@ -110,7 +113,8 @@
                 Background="#E8EFF8FD"
                 BorderBrush="#B0FFFFFF"
                 BorderThickness="1"
-                Effect="{StaticResource GlassShadow}">
+                Effect="{StaticResource GlassShadow}"
+                IsHitTestVisible="False">
             <TextBlock x:Name="CaptionText"
                        Text="Drop onto format to convert"
                        FontSize="10.5"

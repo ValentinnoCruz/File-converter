@@ -341,4 +341,55 @@ public class ImageConverterTests
         Assert.IsFalse(string.IsNullOrWhiteSpace(secretPath));
         Assert.IsTrue(File.Exists(secretPath), $"Client secret file should exist at: {secretPath}");
     }
+
+    [TestMethod]
+    public void ExplorerService_DeduplicatePaths_RemovesCaseInsensitiveDuplicatesAndPreservesOrder()
+    {
+        var input = new[]
+        {
+            @"C:\Temp\Photo.webp",
+            @"c:\temp\photo.WEBP",
+            "",
+            @"C:\Temp\Doc.docx",
+            @"C:\Temp\DOC.DOCX"
+        };
+
+        var result = ExplorerService.DeduplicatePaths(input);
+
+        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual(@"C:\Temp\Photo.webp", result[0]);
+        Assert.AreEqual(@"C:\Temp\Doc.docx", result[1]);
+    }
+
+    [TestMethod]
+    public void ExplorerService_GetTargetFilePaths_ResolvesLiveShellWithoutDynamicBinderCrash()
+    {
+        // Regression test for RuntimeBinderException: 'List<string>' does not contain a definition for 'Distinct'
+        var service = new ExplorerService();
+        IReadOnlyList<string>? resolved = null;
+        Exception? threadEx = null;
+
+        var staThread = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                resolved = service.GetTargetFilePaths(
+                    new ExplorerService.POINT { X = 0, Y = 0 },
+                    requireExplorerUnderCursor: false,
+                    preferCursorItem: false,
+                    allowFocusedFallback: true);
+            }
+            catch (Exception ex)
+            {
+                threadEx = ex;
+            }
+        });
+        staThread.SetApartmentState(System.Threading.ApartmentState.STA);
+        staThread.Start();
+        staThread.Join(10_000);
+
+        Assert.IsNull(threadEx, $"ExplorerService threw exception: {threadEx}");
+        Assert.IsNotNull(resolved);
+        Console.WriteLine($"Live ExplorerService resolved {resolved.Count} file(s): {string.Join(", ", resolved)}");
+    }
 }

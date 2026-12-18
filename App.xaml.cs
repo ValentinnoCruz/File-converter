@@ -18,16 +18,6 @@ public partial class App : Application
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool AttachConsole(int dwProcessId);
 
-    [DllImport("user32.dll")]
-    private static extern bool GetCursorPos(out CURSORPOINT lpPoint);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct CURSORPOINT
-    {
-        public int X;
-        public int Y;
-    }
-
     private Mutex? _singleInstanceMutex;
     private GlobalInputHook? _inputHook;
     private TrayIconManager? _trayManager;
@@ -105,31 +95,12 @@ public partial class App : Application
             _trayManager.OnRequestHotkeyTrigger = () =>
             {
                 Log("Hotkey Ctrl+Shift+X triggered");
-                GetCursorPos(out var cPt);
-                var expPt = new ExplorerService.POINT { X = cPt.X, Y = cPt.Y };
-                var files = _explorerService.GetTargetFilePaths(expPt);
-                if (files != null && files.Count > 0 && _imageConverter.CanHandleAll(files))
+                if (_inputHook != null && _inputHook.TriggerAtCursorForHotkey())
                 {
-                    var options = _imageConverter.GetOptions(files);
-                    if (options != null && options.Count > 0)
-                    {
-                        var win = new RadialMenuWindow(files, options, cPt.X, cPt.Y);
-                        win.OnOptionSelected += (opt) =>
-                        {
-                            Task.Run(async () =>
-                            {
-                                var created = await _imageConverter.ConvertBatchAsync(files, opt.Id);
-                                _trayManager.NotifyConversions(created);
-                            });
-                            win.Close();
-                        };
-                        win.Show();
-                        win.Activate();
-                        return;
-                    }
+                    return;
                 }
 
-                // If no file selected, open main window
+                // If no convertible file selected, open main window
                 _mainWindow.Show();
                 _mainWindow.WindowState = WindowState.Normal;
                 _mainWindow.Activate();
